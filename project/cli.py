@@ -3,6 +3,7 @@
 """Command-line Poltergeist.  Example:  python cli.py demos/demo_flawed.py demos/orders.csv"""
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -32,13 +33,17 @@ def main():
             print(f"{m.name:22} {m.kind:8} {m.desc}")
         return 0
     try:
-        with open(args.pipeline, encoding="utf-8") as f:
+        # utf-8-sig strips the byte-order mark Excel/Notepad add, matching the web app
+        with open(args.pipeline, encoding="utf-8-sig") as f:
             src = f.read()
-        with open(args.csv, encoding="utf-8", newline="") as f:
+        with open(args.csv, encoding="utf-8-sig", newline="") as f:
             text = f.read()
+        if not math.isfinite(args.rate):
+            raise ValueError("--rate must be a number between 0.05 and 0.6")
+        args.rate = min(max(args.rate, 0.05), 0.6)
         summary = haunt(src, text, pipeline_name=os.path.basename(args.pipeline),
                         csv_name=os.path.basename(args.csv), seed=args.seed,
-                        rate=min(max(args.rate, 0.05), 0.6),
+                        rate=args.rate,
                         only=set(args.only.split(",")) if args.only else None)
     except (OSError, ValueError, PipelineLoadError) as e:
         print(f"error: {e}", file=sys.stderr)

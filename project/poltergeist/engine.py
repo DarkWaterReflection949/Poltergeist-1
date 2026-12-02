@@ -23,9 +23,17 @@ BADNESS = {v: i for i, v in enumerate(["absorbed", "quarantined", "caught_loudly
 
 
 def parse_csv(text):
-    rows = list(csv.DictReader(io.StringIO(text)))
+    reader = csv.DictReader(io.StringIO(text))
+    rows = list(reader)
     if not rows:
         raise ValueError("The CSV has no data rows.")
+    header = reader.fieldnames or []
+    if any(not h.strip() for h in header) or len(set(header)) != len(header):
+        raise ValueError("The CSV header has a blank or repeated column name.")
+    for line_no, row in enumerate(rows, start=2):
+        # DictReader puts extra cells under the key None and fills missing cells with None
+        if None in row or any(v is None for v in row.values()):
+            raise ValueError(f"CSV row {line_no} has a different number of cells than the header.")
     return rows
 
 

@@ -34,6 +34,14 @@ class Schema(unittest.TestCase):
         self.assertEqual(s["amount"], "money")
         self.assertEqual(s["quantity"], "int")
 
+    def test_ragged_or_broken_csv_is_rejected_cleanly(self):
+        for bad in ["a,b\n1\n",          # missing cell
+                    "a,b\n1,2,3\n",      # extra cell
+                    "a,a\n1,2\n",        # repeated header
+                    "a,\n1,2\n"]:        # blank header
+            with self.subTest(csv=bad), self.assertRaises(ValueError):
+                parse_csv(bad)
+
 
 class Mutators(unittest.TestCase):
     def setUp(self):

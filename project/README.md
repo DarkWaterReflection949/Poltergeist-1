@@ -28,7 +28,7 @@ Ordinary tests often use clean fixtures and miss these cases. Poltergeist tests 
 ├── app.py                    # Flask web application and routes
 ├── cli.py                    # Command-line interface
 ├── requirements.txt          # Runtime dependency (Flask)
-├── test_poltergeist.py       # 21 unit and integration tests
+├── test_poltergeist.py       # 22 unit and integration tests
 ├── demos/
 │   ├── orders.csv            # Synthetic sample orders
 │   ├── demo_flawed.py        # Example pipeline with silent data bugs
@@ -36,8 +36,7 @@ Ordinary tests often use clean fixtures and miss these cases. Poltergeist tests 
 │   ├── test_demo_flawed.py   # Demonstrates why clean-only tests are insufficient
 │   └── make_orders.py        # Regenerates sample data
 ├── docs/
-│   ├── PROJECT_ANALYSIS.md   # Architecture, verification, and limitations
-│   └── VIDEO_SCRIPT.md       # Suggested CS50 project video outline
+│   └── PROJECT_ANALYSIS.md   # Architecture, verification, and limitations
 ├── poltergeist/
 │   ├── __init__.py           # Public package exports
 │   ├── schema.py             # Infers column data types
@@ -60,8 +59,8 @@ Ordinary tests often use clean fixtures and miss these cases. Poltergeist tests 
 ## Installation
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/poltergeist.git
-cd poltergeist
+git clone https://github.com/DarkWaterReflection949/Poltergeist-1.git
+cd Poltergeist-1/project
 
 python -m venv .venv
 ```

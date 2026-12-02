@@ -1,6 +1,7 @@
 #(CS50 final project policy).
 # Replace this note with a description of what YOU changed or wrote.
 """Poltergeist web app.  Run:  flask --app app run   (then open http://127.0.0.1:5000)"""
+import math
 import os
 
 from flask import Flask, abort, redirect, render_template, request, url_for
@@ -39,7 +40,10 @@ def index():
 def run():
     try:
         seed = int(request.form.get("seed", 1))
-        rate = min(max(float(request.form.get("rate", 0.3)), 0.05), 0.6)
+        rate = float(request.form.get("rate", 0.3))
+        if not math.isfinite(rate):
+            raise ValueError("Mutation rate must be a number between 0.05 and 0.6.")
+        rate = min(max(rate, 0.05), 0.6)
         choice = request.form.get("pipeline", "demo_flawed.py")
         if choice in DEMOS:
             src, name = _read(os.path.join(DEMO_DIR, choice)), choice
@@ -47,7 +51,7 @@ def run():
             upload = request.files.get("pipeline_file")
             if not upload or not upload.filename.endswith(".py"):
                 raise ValueError("Choose a .py file that defines clean(rows).")
-            src, name = upload.read().decode("utf-8"), os.path.basename(upload.filename)
+            src, name = upload.read().decode("utf-8-sig"), os.path.basename(upload.filename)
         data = request.files.get("csv_file")
         if data and data.filename:
             text, csv_name = data.read().decode("utf-8-sig"), os.path.basename(data.filename)

@@ -4,6 +4,7 @@
 import datetime
 import os
 import sqlite3
+from contextlib import closing
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA = """
@@ -41,8 +42,9 @@ def connect():
     return conn
 
 
+# "with conn:" only commits/rolls back; closing() makes sure the file handle is released too.
 def save_run(summary):
-    with connect() as conn:
+    with closing(connect()) as conn, conn:
         cur = conn.execute(
             "INSERT INTO runs (created_at, pipeline, csv_name, seed, rate, applied, silent, silent_rate) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -58,7 +60,7 @@ def save_run(summary):
 
 
 def get_run(run_id):
-    with connect() as conn:
+    with closing(connect()) as conn:
         run = conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
         if run is None:
             return None, []
@@ -67,5 +69,5 @@ def get_run(run_id):
 
 
 def list_runs():
-    with connect() as conn:
+    with closing(connect()) as conn:
         return conn.execute("SELECT * FROM runs ORDER BY id DESC").fetchall()
