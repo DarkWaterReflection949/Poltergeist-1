@@ -1,38 +1,78 @@
 {% extends "base.html" %}
 {% block title %}Run #{{ run['id'] }} · Poltergeist{% endblock %}
 {% block content %}
-<p class="meta">Run #{{ run['id'] }} · {{ run['pipeline'] }} on {{ run['csv_name'] }} · seed {{ run['seed'] }} · {{ (run['rate'] * 100)|round|int }}% of rows corrupted · {{ run['created_at'] }}</p>
+{% set pct = (run['silent_rate'] * 100)|round|int %}
+<ul class="run-meta">
+  <li>Run <b>#{{ run['id'] }}</b></li>
+  <li>Pipeline <b>{{ run['pipeline'] }}</b></li>
+  <li>Data <b>{{ run['csv_name'] }}</b></li>
+  <li>Seed <b>{{ run['seed'] }}</b></li>
+  <li><b>{{ (run['rate'] * 100)|round|int }}%</b> of rows corrupted</li>
+  <li>{{ run['created_at']|replace('T', ' ') }}</li>
+</ul>
 
 <section class="verdict-hero {{ 'bad' if run['silent'] else 'good' }}">
-  <p class="big">{{ (run['silent_rate'] * 100)|round|int }}%</p>
+  <div class="gauge" role="img" aria-label="Silent Corruption Rate {{ pct }} percent">
+    <svg viewBox="0 0 120 120">
+      <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+      <circle class="val" cx="60" cy="60" r="52" fill="none" stroke-width="10"
+              stroke-dasharray="{{ '%.1f' % (run['silent_rate'] * 326.7) }} 400"/>
+    </svg>
+    <div class="num"><div><b data-count="{{ pct }}" data-suffix="%">{{ pct }}%</b><small>silent</small></div></div>
+  </div>
   <div>
     <h1>Silent Corruption Rate</h1>
-    <p>{{ run['silent'] }} of {{ run['applied'] }} corruptions produced wrong output with no error.</p>
+    {% if run['silent'] %}
+    <p class="summary"><b>{{ run['silent'] }} of {{ run['applied'] }}</b> corruptions went through this pipeline and produced <b>wrong output without any error</b>. Those are the bugs your tests won't catch.</p>
+    {% else %}
+    <p class="summary">None of the <b>{{ run['applied'] }}</b> corruptions produced silently wrong output. Every problem was either absorbed, rejected or reported.</p>
+    {% endif %}
+    <div class="bar" aria-hidden="true">
+      {% for v in verdicts if counts[v] %}<span class="bg-{{ v }}" style="width: {{ counts[v] / run['applied'] * 100 }}%" title="{{ labels[v] }}: {{ counts[v] }}"></span>{% endfor %}
+    </div>
+    <ul class="legend">
+      {% for v in verdicts %}<li><span class="dot bg-{{ v }}"></span><b>{{ counts[v] }}</b> {{ labels[v]|lower }}</li>{% endfor %}
+    </ul>
   </div>
 </section>
 
-<ul class="tally">
-  {% for v in verdicts %}<li class="v-{{ v }}"><strong>{{ counts[v] }}</strong> {{ labels[v]|lower }}</li>{% endfor %}
-</ul>
+<div class="filters" role="group" aria-label="Filter by verdict">
+  <button type="button" data-filter="all" aria-pressed="true">All {{ results|length }}</button>
+  {% for v in verdicts if counts[v] %}<button type="button" data-filter="{{ v }}" aria-pressed="false">{{ labels[v] }} {{ counts[v] }}</button>{% endfor %}
+</div>
 
+<div class="table-wrap">
 <table class="results">
-  <thead><tr><th>Corruption</th><th>Type</th><th>Rows hit</th><th>Verdict</th></tr></thead>
+  <thead><tr><th>Corruption <span class="meta" style="text-transform:none;letter-spacing:0">(click for details)</span></th><th class="hide-sm">Type</th><th class="hide-sm">Rows hit</th><th>Verdict</th></tr></thead>
   <tbody>
   {% for r in results %}
-    <tr class="haunt v-{{ r['verdict'] }}" style="--i: {{ loop.index0 }}">
+    <tr class="haunt v-{{ r['verdict'] }}" data-verdict="{{ r['verdict'] }}" style="--i: {{ loop.index0 }}">
       <td>
-        <details>
+        <details {% if r['verdict'] == 'silent_wrong' and loop.index0 == 0 %}open{% endif %}>
           <summary><strong>{{ r['mutator'] }}</strong><span class="desc">{{ r['description'] }}</span></summary>
           <p class="detail">{{ r['detail'] }}</p>
-          {% if r['hint'] %}<p class="hint"><strong>Fix:</strong> {{ r['hint'] }}</p>{% endif %}
+          {% if r['hint'] %}<p class="hint"><strong>How to fix:</strong> {{ r['hint'] }}</p>{% endif %}
         </details>
       </td>
-      <td>{{ r['kind'] }}</td>
-      <td>{{ r['touched'] }}</td>
+      <td class="hide-sm"><span class="kind {{ r['kind'] }}">{{ r['kind'] }}</span></td>
+      <td class="hide-sm num-cell">{{ r['touched'] }}</td>
       <td><span class="badge v-{{ r['verdict'] }}">{{ labels[r['verdict']] }}</span></td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
-<p class="meta"><a href="{{ url_for('history') }}">Compare this run with another</a> after you fix your pipeline.</p>
+</div>
+
+<div class="next">
+  <p>Fix the pipeline, run it again, then compare the two runs to see which problems you fixed.</p>
+  <div class="cta"><a class="btn ghost-btn" href="{{ url_for('index') }}#haunt">Run another</a><a class="btn" href="{{ url_for('history') }}">Compare runs</a></div>
+</div>
+
+<script>
+  document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    document.querySelectorAll("tr[data-verdict]").forEach(tr =>
+      tr.hidden = b.dataset.filter !== "all" && tr.dataset.verdict !== b.dataset.filter);
+  }));
+</script>
 {% endblock %}

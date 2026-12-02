@@ -3,17 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Poltergeist{% endblock %}</title>
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}Poltergeist · Chaos testing for data pipelines{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Cpath fill='%238ef0d0' d='M60 8C32 8 14 30 14 58v68l14-12 16 14 16-14 16 14 16-14 14 12V58C106 30 88 8 60 8z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="{{ url_for('index') }}">Poltergeist</a>
-    <nav>
-      <a href="{{ url_for('index') }}">Haunt a pipeline</a>
-      <a href="{{ url_for('history') }}">History</a>
+    <a class="brand" href="{{ url_for('index') }}">{{ ghost() }} Poltergeist</a>
+    <nav aria-label="Main">
+      <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Haunt</a>
+      <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint in ('history', 'compare', 'show_run') }}">History</a>
     </nav>
   </header>
   <main>{% block content %}{% endblock %}</main>
+  <footer class="foot">
+    <span>Poltergeist</span>·<span>CS50 Final Project</span>·<span>Runs locally, results are reproducible by seed</span>
+  </footer>
+  <script>
+    // Count numbers up on load (skipped when the user prefers reduced motion).
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.querySelectorAll("[data-count]").forEach(el => {
+        const end = +el.dataset.count, start = performance.now(), dur = 1100;
+        const tick = t => { const p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(end * e) + (el.dataset.suffix || ""); if (p < 1) requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      });
+    }
+    // Show a busy state while a haunting runs (it takes a few seconds).
+    document.querySelectorAll("form[data-busy]").forEach(f => f.addEventListener("submit", () => {
+      const b = f.querySelector("button[type=submit]"); b.setAttribute("aria-busy", "true"); b.textContent = "Haunting…";
+    }));
+  </script>
 </body>
 </html>

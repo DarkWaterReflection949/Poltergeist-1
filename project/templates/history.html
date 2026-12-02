@@ -1,25 +1,41 @@
 {% extends "base.html" %}
 {% block title %}History · Poltergeist{% endblock %}
 {% block content %}
+<p class="eyebrow">Run history</p>
 <h1>History</h1>
 {% if not runs %}
-  <p class="lede">No hauntings yet. <a href="{{ url_for('index') }}">Haunt your first pipeline.</a></p>
+  <div class="panel empty">
+    {{ ghost() }}
+    <p class="lede" style="margin: 0 auto 1.25rem">No runs yet. Run your first pipeline to start a history.</p>
+    <a class="btn" href="{{ url_for('index') }}#haunt">Haunt a pipeline</a>
+  </div>
 {% else %}
+  <p class="lede">Every run is saved. Pick a before and an after run to see exactly which problems a change fixed.</p>
   {% if runs|length > 1 %}
-  <form method="get" action="{{ url_for('compare') }}" class="panel row">
-    <label>Before <select name="a">{% for r in runs %}<option value="{{ r['id'] }}" {% if loop.index == 2 %}selected{% endif %}>#{{ r['id'] }} {{ r['pipeline'] }}</option>{% endfor %}</select></label>
-    <label>After <select name="b">{% for r in runs %}<option value="{{ r['id'] }}">#{{ r['id'] }} {{ r['pipeline'] }}</option>{% endfor %}</select></label>
+  <form method="get" action="{{ url_for('compare') }}" class="panel row" style="margin-top:0">
+    <label class="grow">Before <select name="a">{% for r in runs %}<option value="{{ r['id'] }}" {% if loop.index == 2 %}selected{% endif %}>#{{ r['id'] }} · {{ r['pipeline'] }} · {{ (r['silent_rate'] * 100)|round|int }}%</option>{% endfor %}</select></label>
+    <label class="grow">After <select name="b">{% for r in runs %}<option value="{{ r['id'] }}">#{{ r['id'] }} · {{ r['pipeline'] }} · {{ (r['silent_rate'] * 100)|round|int }}%</option>{% endfor %}</select></label>
     <button type="submit">Compare</button>
   </form>
   {% endif %}
+  <div class="table-wrap" style="margin-top: 1.5rem">
   <table class="results">
-    <thead><tr><th>Run</th><th>Pipeline</th><th>CSV</th><th>Seed</th><th>Silent corruption</th><th>When</th></tr></thead>
+    <thead><tr><th>Run</th><th>Pipeline</th><th class="hide-sm">Data</th><th class="hide-sm">Seed</th><th>Silent corruption</th><th class="hide-sm">When</th></tr></thead>
     <tbody>
     {% for r in runs %}
-      <tr><td><a href="{{ url_for('show_run', run_id=r['id']) }}">#{{ r['id'] }}</a></td><td>{{ r['pipeline'] }}</td><td>{{ r['csv_name'] }}</td>
-          <td>{{ r['seed'] }}</td><td>{{ (r['silent_rate'] * 100)|round|int }}% ({{ r['silent'] }}/{{ r['applied'] }})</td><td>{{ r['created_at'] }}</td></tr>
+      {% set p = (r['silent_rate'] * 100)|round|int %}
+      <tr>
+        <td><a href="{{ url_for('show_run', run_id=r['id']) }}"><strong>#{{ r['id'] }}</strong></a></td>
+        <td><code>{{ r['pipeline'] }}</code></td>
+        <td class="hide-sm meta">{{ r['csv_name'] }}</td>
+        <td class="hide-sm num-cell">{{ r['seed'] }}</td>
+        <td><div class="mini"><span class="track"><span class="fill {{ 'zero' if not r['silent'] }}" style="display:block;width: {{ [p, 4]|max }}%"></span></span>
+            <b>{{ p }}%</b> <span class="meta">({{ r['silent'] }}/{{ r['applied'] }})</span></div></td>
+        <td class="hide-sm meta">{{ r['created_at']|replace('T', ' ') }}</td>
+      </tr>
     {% endfor %}
     </tbody>
   </table>
+  </div>
 {% endif %}
 {% endblock %}

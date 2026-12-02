@@ -1,19 +1,40 @@
 {% extends "base.html" %}
 {% block title %}Compare · Poltergeist{% endblock %}
 {% block content %}
-<h1>Run #{{ run_a['id'] }} to run #{{ run_b['id'] }}</h1>
-<p class="lede">Silent Corruption Rate: <strong>{{ (run_a['silent_rate'] * 100)|round|int }}%</strong> ({{ run_a['pipeline'] }}) to <strong>{{ (run_b['silent_rate'] * 100)|round|int }}%</strong> ({{ run_b['pipeline'] }}).</p>
+{% set pa = (run_a['silent_rate'] * 100)|round|int %}
+{% set pb = (run_b['silent_rate'] * 100)|round|int %}
+{% set fixed = rows|selectattr('change', 'equalto', 'fixed')|list|length %}
+{% set regressed = rows|selectattr('change', 'equalto', 'regressed')|list|length %}
+<p class="eyebrow">Before / after</p>
+<h1>Run #{{ run_a['id'] }} vs run #{{ run_b['id'] }}</h1>
+
+<div class="duel">
+  <div class="side"><small>Before · <code>{{ run_a['pipeline'] }}</code></small>
+    <b style="color: {{ 'var(--silent_wrong)' if run_a['silent'] else 'var(--absorbed)' }}">{{ pa }}%</b><small>silent corruption ({{ run_a['silent'] }}/{{ run_a['applied'] }})</small></div>
+  <div class="arrow" aria-hidden="true">&rarr;</div>
+  <div class="side"><small>After · <code>{{ run_b['pipeline'] }}</code></small>
+    <b style="color: {{ 'var(--silent_wrong)' if run_b['silent'] else 'var(--absorbed)' }}">{{ pb }}%</b><small>silent corruption ({{ run_b['silent'] }}/{{ run_b['applied'] }})</small></div>
+</div>
+<p>
+  {% if pb < pa %}<span class="delta better">&darr; {{ pa - pb }} points better</span>
+  {% elif pb > pa %}<span class="delta worse">&uarr; {{ pb - pa }} points worse</span>
+  {% else %}<span class="delta flat">No change in rate</span>{% endif %}
+  <span class="meta" style="margin-left: .75rem">{{ fixed }} fixed · {{ regressed }} regressed · {{ rows|length - fixed - regressed }} unchanged</span>
+</p>
+
+<div class="table-wrap" style="margin-top: 1.5rem">
 <table class="results">
   <thead><tr><th>Corruption</th><th>Before</th><th>After</th><th>Change</th></tr></thead>
   <tbody>
   {% for r in rows %}
-    <tr>
-      <td><strong>{{ r['mutator'] }}</strong></td>
-      <td>{% if r['a'] %}<span class="badge v-{{ r['a'] }}">{{ labels[r['a']] }}</span>{% else %}not run{% endif %}</td>
-      <td>{% if r['b'] %}<span class="badge v-{{ r['b'] }}">{{ labels[r['b']] }}</span>{% else %}not run{% endif %}</td>
-      <td class="change {{ r['change'] }}">{{ r['change'] }}</td>
+    <tr class="haunt" style="--i: {{ loop.index0 }}">
+      <td><strong style="font-family: var(--mono); font-size: .9rem">{{ r['mutator'] }}</strong></td>
+      <td>{% if r['a'] %}<span class="badge v-{{ r['a'] }}">{{ labels[r['a']] }}</span>{% else %}<span class="meta">not run</span>{% endif %}</td>
+      <td>{% if r['b'] %}<span class="badge v-{{ r['b'] }}">{{ labels[r['b']] }}</span>{% else %}<span class="meta">not run</span>{% endif %}</td>
+      <td class="change {{ r['change'] }}">{% if r['change'] == 'fixed' %}&check; fixed{% elif r['change'] == 'regressed' %}&times; regressed{% else %}{{ r['change'] }}{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}

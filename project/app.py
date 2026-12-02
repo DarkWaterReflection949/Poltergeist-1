@@ -5,8 +5,9 @@ import math
 import os
 
 from flask import Flask, abort, redirect, render_template, request, url_for
+from markupsafe import Markup
 
-from poltergeist import db
+from poltergeist import db, mutators
 from poltergeist.engine import BADNESS, VERDICTS, haunt
 from poltergeist.sandbox import PipelineLoadError
 
@@ -21,9 +22,20 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1_000_000  # 1 MB uploads
 
 
+GHOST_SVG = ('<svg class="{cls}" viewBox="0 0 120 140" aria-hidden="true"><path fill="currentColor" '
+             'd="M60 8C32 8 14 30 14 58v68l14-12 16 14 16-14 16 14 16-14 14 12V58C106 30 88 8 60 8z"/>'
+             '<ellipse cx="45" cy="58" rx="7" ry="9" fill="#0d1517"/><ellipse cx="75" cy="58" rx="7" ry="9" fill="#0d1517"/>'
+             '<ellipse cx="60" cy="86" rx="6" ry="8" fill="#0d1517"/></svg>')
+
+
+def ghost(cls=""):
+    """The Poltergeist logo as inline SVG, usable from any template."""
+    return Markup(GHOST_SVG.format(cls=cls))
+
+
 @app.context_processor
 def helpers():
-    return {"labels": VERDICT_LABELS, "verdicts": VERDICTS}
+    return {"labels": VERDICT_LABELS, "verdicts": VERDICTS, "registry": mutators.REGISTRY, "ghost": ghost}
 
 
 def _read(path):
@@ -69,6 +81,7 @@ def show_run(run_id):
     if run is None:
         abort(404)
     counts = {v: sum(1 for r in results if r["verdict"] == v) for v in VERDICTS}
+    results = sorted(results, key=lambda r: -BADNESS[r["verdict"]])  # worst problems first
     return render_template("run.html", run=run, results=results, counts=counts)
 
 
