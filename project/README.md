@@ -28,7 +28,7 @@ Ordinary tests often use clean fixtures and miss these cases. Poltergeist tests 
 ├── app.py                    # Flask web application and routes
 ├── cli.py                    # Command-line interface
 ├── requirements.txt          # Runtime dependency (Flask)
-├── test_poltergeist.py       # 22 unit and integration tests
+├── test_poltergeist.py       # 23 unit and integration tests
 ├── demos/
 │   ├── orders.csv            # Synthetic sample orders
 │   ├── demo_flawed.py        # Example pipeline with silent data bugs

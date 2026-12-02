@@ -165,5 +165,23 @@ class Sandbox(unittest.TestCase):
             del os.environ["MY_SECRET_KEY"], os.environ["POLTERGEIST_ALLOW"]
 
 
+class PublicMode(unittest.TestCase):
+    def test_public_mode_refuses_uploaded_code(self):
+        import io
+        import app as webapp
+        old, webapp.PUBLIC = webapp.PUBLIC, True
+        try:
+            client = webapp.app.test_client()
+            page = client.get("/").get_data(as_text=True)
+            self.assertNotIn('name="pipeline_file"', page)
+            res = client.post("/run", data={"pipeline": "upload",
+                                            "pipeline_file": (io.BytesIO(b"def clean(rows):\n    return rows\n"), "x.py")},
+                              content_type="multipart/form-data")
+            self.assertEqual(res.status_code, 400)
+            self.assertIn("turned off in the online demo", res.get_data(as_text=True))
+        finally:
+            webapp.PUBLIC = old
+
+
 if __name__ == "__main__":
     unittest.main()

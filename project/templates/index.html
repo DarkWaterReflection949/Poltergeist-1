@@ -42,14 +42,21 @@
       <label class="card-choice"><input type="radio" name="pipeline" value="{{ file }}" {% if loop.first %}checked{% endif %}>
         <span class="card"><span class="tag {{ tags[file][0] }}">{{ tags[file][1] }}</span><strong>{{ file }}</strong><span>{{ blurb }}</span></span></label>
       {% endfor %}
+      {% if public %}
+      <a class="card-choice" href="{{ repo_url }}" style="text-decoration:none">
+        <span class="card"><span class="tag violet">Your code</span><strong>Run it yourself</strong><span>Uploads are off in this online demo. Download it from GitHub to test your own pipeline.</span></span></a>
+      {% else %}
       <label class="card-choice"><input type="radio" name="pipeline" value="upload">
         <span class="card"><span class="tag violet">Your code</span><strong>Upload a file</strong><span>Any .py file that defines <code>clean(rows)</code></span></span></label>
+      {% endif %}
     </div>
+    {% if not public %}
     <div class="uploads">
       <label>Pipeline (.py) <input type="file" name="pipeline_file" accept=".py"></label>
       <label>Clean sample CSV (optional &mdash; defaults to the demo orders) <input type="file" name="csv_file" accept=".csv"></label>
       <p class="warn">Uploaded code runs on this computer in a restricted subprocess. That limits accidents but is not a security boundary, so only upload code you trust.</p>
     </div>
+    {% endif %}
   </fieldset>
   <div class="row">
     <label>Seed <input type="number" name="seed" value="1" min="0" style="width: 7rem"></label>

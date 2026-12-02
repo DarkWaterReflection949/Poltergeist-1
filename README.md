@@ -120,6 +120,10 @@ python -m pip install -r requirements.txt
 
 ### Web app
 
+**Online:** [poltergeist-1.onrender.com](https://poltergeist-1.onrender.com) (demo pipelines only; the free server can take up to a minute to wake up) · **Project page:** [darkwaterreflection949.github.io/Poltergeist-1](https://darkwaterreflection949.github.io/Poltergeist-1/)
+
+**On your computer:**
+
 ```bash
 python app.py
 ```
@@ -177,7 +181,7 @@ project/
 │   └── db.py              SQLite run history
 ├── templates/, static/    Web interface
 ├── demos/                 Sample orders CSV, a flawed pipeline and a hardened one
-└── test_poltergeist.py    22 unit and end-to-end tests
+└── test_poltergeist.py    23 unit and end-to-end tests
 ```
 
 Key design decisions:
@@ -194,7 +198,7 @@ cd project
 python -m unittest discover -v
 ```
 
-The 22 tests cover schema inference, mutation determinism, input immutability, verdict logic, broken-CSV handling, the flawed and hardened demos end to end, blocked imports, timeouts, and environment isolation. GitHub Actions runs them on Python 3.10 to 3.14 on every push.
+The 23 tests cover schema inference, mutation determinism, input immutability, verdict logic, broken-CSV handling, the flawed and hardened demos end to end, blocked imports, timeouts, environment isolation, and the online demo's upload block. GitHub Actions runs them on Python 3.10 to 3.14 on every push.
 
 ## Security note
 

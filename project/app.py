@@ -21,6 +21,11 @@ VERDICT_LABELS = {"absorbed": "Absorbed", "quarantined": "Quarantined", "caught_
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1_000_000  # 1 MB uploads
 
+# Public mode (set POLTERGEIST_PUBLIC=1 when hosting online): only the bundled demos can run.
+# The sandbox is not a security boundary, so strangers must never be able to upload code to a server.
+PUBLIC = os.environ.get("POLTERGEIST_PUBLIC", "").lower() in ("1", "true", "yes")
+REPO_URL = "https://github.com/DarkWaterReflection949/Poltergeist-1"
+
 
 GHOST_SVG = ('<svg class="{cls}" viewBox="0 0 120 140" aria-hidden="true"><path fill="currentColor" '
              'd="M60 8C32 8 14 30 14 58v68l14-12 16 14 16-14 16 14 16-14 14 12V58C106 30 88 8 60 8z"/>'
@@ -35,7 +40,8 @@ def ghost(cls=""):
 
 @app.context_processor
 def helpers():
-    return {"labels": VERDICT_LABELS, "verdicts": VERDICTS, "registry": mutators.REGISTRY, "ghost": ghost}
+    return {"labels": VERDICT_LABELS, "verdicts": VERDICTS, "registry": mutators.REGISTRY, "ghost": ghost,
+            "public": PUBLIC, "repo_url": REPO_URL}
 
 
 def _read(path):
@@ -59,12 +65,15 @@ def run():
         choice = request.form.get("pipeline", "demo_flawed.py")
         if choice in DEMOS:
             src, name = _read(os.path.join(DEMO_DIR, choice)), choice
+        elif PUBLIC:
+            raise ValueError("Uploading code is turned off in the online demo. "
+                             "Download the project from GitHub to test your own pipeline.")
         else:
             upload = request.files.get("pipeline_file")
             if not upload or not upload.filename.endswith(".py"):
                 raise ValueError("Choose a .py file that defines clean(rows).")
             src, name = upload.read().decode("utf-8-sig"), os.path.basename(upload.filename)
-        data = request.files.get("csv_file")
+        data = None if PUBLIC else request.files.get("csv_file")
         if data and data.filename:
             text, csv_name = data.read().decode("utf-8-sig"), os.path.basename(data.filename)
         else:

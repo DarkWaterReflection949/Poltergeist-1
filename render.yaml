@@ -1,0 +1,15 @@
+# Render blueprint: deploys the Poltergeist web app as a free web service.
+# Render reads this file when you choose "New > Blueprint" and pick this repository.
+services:
+  - type: web
+    name: poltergeist-1
+    runtime: python
+    plan: free
+    rootDir: project
+    buildCommand: pip install -r requirements.txt gunicorn
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: POLTERGEIST_PUBLIC   # demo-only mode: no code uploads on a public server
+        value: "1"
+      - key: PYTHON_VERSION
+        value: "3.12.8"
